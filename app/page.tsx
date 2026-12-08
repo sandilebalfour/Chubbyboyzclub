@@ -34,13 +34,21 @@ function BackToTop() {
   }, []);
   if (!show) return null;
   return (
-    <button
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      aria-label="Back to top"
-      className="fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-black text-[20px] font-black text-white shadow-xl transition-all hover:-translate-y-1 hover:bg-[#D92D20]"
-    >
-      ↑
-    </button>
+    <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Back to top" className="fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-black text-[20px] font-black text-white shadow-xl transition-all hover:-translate-y-1 hover:bg-[#D92D20]">↑</button>
+  );
+}
+
+// ===== FIXED IMAGE - NO MORE ZOOMED CROP =====
+// 16/9 instead of 16/6, and smash-burger gets its own focus point
+function FrameImage({ src, alt }: { src: string; alt: string }) {
+  const isSmash = src.includes("smash-burger");
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      className={`h-full w-full object-cover ${isSmash ? "object-[50%_35%]" : "object-center"}`}
+    />
   );
 }
 
@@ -58,7 +66,7 @@ const MENU_FRAMES = [
   {
     title: "Combos",
     tag: "02 / COMBOS",
-    image: "https://images.unsplash.com/photo-1606755962773-d324e0a13086?q=80&w=1000&auto=format&fit=crop",
+    image: "/combos.jpg",
     items: [
       { name: "Burger + Chips Combo", desc: "Single smash + crispy chips + cold drink", price: "R130" },
       { name: "Double + Chips Combo", desc: "Double smash + saucy chips + cold drink", price: "R170" },
@@ -89,7 +97,7 @@ const MENU_FRAMES = [
   {
     title: "Loaded Fries",
     tag: "05 / LOADED FRIES",
-    image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?q=80&w=1000&auto=format&fit=crop",
+    image: "/loaded-fries.jpg",
     items: [
       { name: "Crispy Chips", desc: "Golden crispy chips, salt & vinegar", price: "R35" },
       { name: "Saucy Chips", desc: "Chips drowned in cheese + house sauce", price: "R55" },
@@ -109,34 +117,10 @@ const MENU_FRAMES = [
 ];
 
 const EVENTS = [
-  {
-    title: "Challenges",
-    tag: "EAT. COMPETE. REPEAT.",
-    image: "https://images.unsplash.com/photo-1565299507177-b0ac66763828?q=80&w=1000&auto=format&fit=crop",
-    desc: "Speed-eat challenges, spice challenges, and big-portion battles. Beat the clock, beat your mates, get your name on the wall.",
-    cta: "Take the Challenge",
-  },
-  {
-    title: "Gamer",
-    tag: "PULL UP + PLAY",
-    image: "https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=1000&auto=format&fit=crop",
-    desc: "Gaming nights at the club. Bring your crew, run your game, eat good while you play. Controllers in, burgers out.",
-    cta: "Join Game Night",
-  },
-  {
-    title: "Hangover Tuesdays",
-    tag: "EVERY TUESDAY",
-    image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?q=80&w=1000&auto=format&fit=crop",
-    desc: "The cure is here. Greasy, saucy, loaded comfort food every Tuesday. Come through hungover, leave healed.",
-    cta: "Cure It Tuesday",
-  },
-  {
-    title: "Experiences",
-    tag: "MORE THAN FOOD",
-    image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=1000&auto=format&fit=crop",
-    desc: "Dine-in vibes, takeaway + collection, catering + pop-ups. Pick how you want to experience the club.",
-    cta: "Explore Experiences",
-  },
+  { title: "Challenges", tag: "EAT. COMPETE. REPEAT.", image: "https://images.unsplash.com/photo-1565299507177-b0ac66763828?q=80&w=1000&auto=format&fit=crop", desc: "Speed-eat challenges, spice challenges, and big-portion battles. Beat the clock, beat your mates, get your name on the wall.", cta: "Take the Challenge" },
+  { title: "Gamer", tag: "PULL UP + PLAY", image: "https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=1000&auto=format&fit=crop", desc: "Gaming nights at the club. Bring your crew, run your game, eat good while you play. Controllers in, burgers out.", cta: "Join Game Night" },
+  { title: "Hangover Tuesdays", tag: "EVERY TUESDAY", image: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?q=80&w=1000&auto=format&fit=crop", desc: "The cure is here. Greasy, saucy, loaded comfort food every Tuesday. Come through hungover, leave healed.", cta: "Cure It Tuesday" },
+  { title: "Experiences", tag: "MORE THAN FOOD", image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=1000&auto=format&fit=crop", desc: "Dine-in vibes, takeaway + collection, catering + pop-ups. Pick how you want to experience the club.", cta: "Explore Experiences" },
 ];
 
 export default function Home() {
@@ -216,16 +200,10 @@ export default function Home() {
         </div>
         <div className="order-1 md:order-2">
           <div className="grid grid-cols-2 gap-4">
-            <div className="mt-4 aspect-square w-full overflow-hidden bg-[#F5F5F5]">
-              <img src="/kota.jpg" alt="Chubby Boyz loaded kota" className="h-full w-full object-cover" />
-            </div>
-            <div className="aspect-square w-full overflow-hidden bg-[#F5F5F5] md:mt-10">
-              <img src="/smash-burger.jpg" alt="Chubby Boyz smash burger" className="h-full w-full object-cover" />
-            </div>
+            <div className="mt-4 aspect-square w-full overflow-hidden bg-[#F5F5F5]"><img src="/kota.jpg" alt="Chubby Boyz loaded kota" className="h-full w-full object-cover object-center" /></div>
+            <div className="aspect-square w-full overflow-hidden bg-[#F5F5F5] md:mt-10"><img src="/smash-burger.jpg" alt="Chubby Boyz smash burger" className="h-full w-full object-cover object-[50%_35%]" /></div>
           </div>
-          <div className="mt-4 aspect-[16/8] w-full overflow-hidden bg-[#F5F5F5]">
-            <img src="/gatsby.jpg" alt="Chubby Boyz gatsby" className="h-full w-full object-cover" />
-          </div>
+          <div className="mt-4 aspect-[16/8] w-full overflow-hidden bg-[#F5F5F5]"><img src="/gatsby.jpg" alt="Chubby Boyz gatsby" className="h-full w-full object-cover object-center" /></div>
           <p className="mt-2 text-center text-[11px] font-bold tracking-widest text-[#D92D20]">SAUCY CHIPS • SMASH BURGER • LOADED KOTA</p>
         </div>
       </section>
@@ -246,8 +224,8 @@ export default function Home() {
         <div className="mt-8 lg:hidden">
           <div className="flex items-stretch gap-3 pl-4 pr-0 overflow-hidden touch-pan-y" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
             <div className="w-[82%] shrink-0 overflow-hidden rounded-[24px] border border-black/10 bg-white shadow-[0_20px_60px_rgba(0,0,0,0.15)]">
-              <div className="relative aspect-[16/6] w-full overflow-hidden">
-                <img src={frame.image} alt={frame.title} className="h-full w-full object-cover" />
+              <div className="relative aspect-[16/9] w-full overflow-hidden">
+                <FrameImage src={frame.image} alt={frame.title} />
                 <span className="absolute left-4 top-4 bg-[#D92D20] px-3 py-1 text-[10px] font-bold tracking-widest text-white">{frame.tag}</span>
               </div>
               <div className="p-5">
@@ -264,7 +242,7 @@ export default function Home() {
               </div>
             </div>
             <button onClick={nextFrame} className="relative w-[18%] min-w-[64px] shrink-0 overflow-hidden rounded-l-[24px] border-y border-l border-black/10 bg-white text-left opacity-60 blur-[2px]">
-              <div className="relative aspect-[16/6] w-full overflow-hidden"><img src={next.image} alt={next.title} className="h-full w-full object-cover" /></div>
+              <div className="relative aspect-[16/9] w-full overflow-hidden"><FrameImage src={next.image} alt={next.title} /></div>
               <div className="p-2"><p className="text-[12px] font-black leading-tight text-[#D92D20]">{next.title}</p></div>
               <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-[#D92D20] text-[20px] font-bold text-white shadow-lg">→</span>
             </button>
@@ -280,7 +258,7 @@ export default function Home() {
         <div className="relative mt-10 hidden items-stretch justify-center gap-4 md:gap-5 lg:flex">
           <button onClick={prevFrame} aria-label="Previous menu" className="absolute left-2 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[#D92D20] text-[20px] font-bold text-white shadow-lg transition-all duration-200 hover:scale-110 hover:bg-black md:left-4 md:h-14 md:w-14 md:text-[24px]">←</button>
           <button onClick={prevFrame} className="hidden min-w-0 flex-1 cursor-pointer overflow-hidden border-y border-r border-black/10 bg-white text-left opacity-60 blur-[3px] transition-all duration-300 hover:opacity-80 lg:block">
-            <div className="relative aspect-[16/6] w-full overflow-hidden"><img src={prev.image} alt={prev.title} className="h-full w-full object-cover" /><span className="absolute left-4 top-4 bg-[#D92D20] px-3 py-1 text-[10px] font-bold tracking-widest text-white">{prev.tag}</span></div>
+            <div className="relative aspect-[16/9] w-full overflow-hidden"><FrameImage src={prev.image} alt={prev.title} /><span className="absolute left-4 top-4 bg-[#D92D20] px-3 py-1 text-[10px] font-bold tracking-widest text-white">{prev.tag}</span></div>
             <div className="p-6 md:px-8 md:py-5">
               <p className="text-[28px] font-black leading-none text-[#D92D20] md:text-[36px]">{prev.title}</p>
               <div className="mt-4 flex flex-col gap-4">{prev.items.map((item) => (<div key={item.name} className="flex items-start justify-between gap-4 border-b border-dashed border-black/10 pb-3 last:border-0 last:pb-0"><div><p className="text-[15px] font-bold">{item.name}</p><p className="mt-1 text-[13px] leading-relaxed text-black/60">{item.desc}</p></div><p className="shrink-0 text-right text-[14px] font-black leading-tight text-[#D92D20]">{item.price}</p></div>))}</div>
@@ -288,7 +266,7 @@ export default function Home() {
             </div>
           </button>
           <div className="mx-2 w-full max-w-[760px] shrink-0 overflow-hidden rounded-[24px] border border-black/10 bg-white shadow-[0_20px_60px_rgba(0,0,0,0.15)]">
-            <div className="relative aspect-[16/6] w-full overflow-hidden"><img src={frame.image} alt={frame.title} className="h-full w-full object-cover" /><span className="absolute left-4 top-4 bg-[#D92D20] px-3 py-1 text-[10px] font-bold tracking-widest text-white">{frame.tag}</span></div>
+            <div className="relative aspect-[16/9] w-full overflow-hidden"><FrameImage src={frame.image} alt={frame.title} /><span className="absolute left-4 top-4 bg-[#D92D20] px-3 py-1 text-[10px] font-bold tracking-widest text-white">{frame.tag}</span></div>
             <div className="p-6 md:px-8 md:py-5">
               <h3 className="text-[28px] font-black leading-none text-[#D92D20] md:text-[36px]">{frame.title}</h3>
               <div className="mt-4 flex flex-col gap-4">{frame.items.map((item) => (<div key={item.name} className="flex items-start justify-between gap-4 border-b border-dashed border-black/10 pb-3 last:border-0 last:pb-0"><div><p className="text-[15px] font-bold">{item.name}</p><p className="mt-1 text-[13px] leading-relaxed text-black/60">{item.desc}</p></div><p className="shrink-0 text-right text-[14px] font-black leading-tight text-[#D92D20]">{item.price}</p></div>))}</div>
@@ -296,7 +274,7 @@ export default function Home() {
             </div>
           </div>
           <button onClick={nextFrame} className="hidden min-w-0 flex-1 cursor-pointer overflow-hidden border-y border-l border-black/10 bg-white text-left opacity-60 blur-[3px] transition-all duration-300 hover:opacity-80 lg:block">
-            <div className="relative aspect-[16/6] w-full overflow-hidden"><img src={next.image} alt={next.title} className="h-full w-full object-cover" /><span className="absolute left-4 top-4 bg-[#D92D20] px-3 py-1 text-[10px] font-bold tracking-widest text-white">{next.tag}</span></div>
+            <div className="relative aspect-[16/9] w-full overflow-hidden"><FrameImage src={next.image} alt={next.title} /><span className="absolute left-4 top-4 bg-[#D92D20] px-3 py-1 text-[10px] font-bold tracking-widest text-white">{next.tag}</span></div>
             <div className="p-6 md:px-8 md:py-5">
               <p className="text-[28px] font-black leading-none text-[#D92D20] md:text-[36px]">{next.title}</p>
               <div className="mt-4 flex flex-col gap-4">{next.items.map((item) => (<div key={item.name} className="flex items-start justify-between gap-4 border-b border-dashed border-black/10 pb-3 last:border-0 last:pb-0"><div><p className="text-[15px] font-bold">{item.name}</p><p className="mt-1 text-[13px] leading-relaxed text-black/60">{item.desc}</p></div><p className="shrink-0 text-right text-[14px] font-black leading-tight text-[#D92D20]">{item.price}</p></div>))}</div>
@@ -307,9 +285,7 @@ export default function Home() {
         </div>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-2 px-6">
-          {MENU_FRAMES.map((f, i) => (
-            <button key={f.title} onClick={() => setMenuIndex(i)} className={`rounded-full px-4 py-2 text-[11px] font-bold tracking-widest transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${i === menuIndex ? "bg-[#D92D20] text-white shadow-md" : "border border-[#D92D20]/40 bg-white text-[#D92D20] hover:bg-[#D92D20] hover:text-white"}`}>{f.title.toUpperCase()}</button>
-          ))}
+          {MENU_FRAMES.map((f, i) => (<button key={f.title} onClick={() => setMenuIndex(i)} className={`rounded-full px-4 py-2 text-[11px] font-bold tracking-widest transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${i === menuIndex ? "bg-[#D92D20] text-white shadow-md" : "border border-[#D92D20]/40 bg-white text-[#D92D20] hover:bg-[#D92D20] hover:text-white"}`}>{f.title.toUpperCase()}</button>))}
         </div>
         <p className="mt-3 hidden text-center text-[12px] tracking-widest text-black/50 lg:block">{menuIndex + 1} / {MENU_FRAMES.length} — {frame.title.toUpperCase()}</p>
       </section>
@@ -326,12 +302,8 @@ export default function Home() {
           <div className="relative z-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {EVENTS.map((e) => (
               <div key={e.title} className="group flex flex-col overflow-hidden rounded-[24px] border border-black/10 bg-white shadow-[0_10px_30px_rgba(0,0,0,0.08)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(0,0,0,0.15)]">
-                <div className="relative aspect-[16/9] w-full overflow-hidden"><img src={e.image} alt={e.title} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" /><span className="absolute left-4 top-4 bg-[#D92D20] px-3 py-1 text-[10px] font-bold tracking-widest text-white">{e.tag}</span></div>
-                <div className="flex flex-1 flex-col p-6">
-                  <h3 className="text-[24px] font-black leading-tight text-[#1A1A1A]">{e.title}</h3>
-                  <p className="mt-3 flex-1 text-[14px] leading-relaxed text-black/60">{e.desc}</p>
-                  <a href="#contacts" className="mt-6 inline-block bg-[#D92D20] px-5 py-3 text-center text-[12px] font-bold tracking-widest text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-black">{e.cta.toUpperCase()} →</a>
-                </div>
+                <div className="relative aspect-[16/9] w-full overflow-hidden"><img src={e.image} alt={e.title} className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105" /><span className="absolute left-4 top-4 bg-[#D92D20] px-3 py-1 text-[10px] font-bold tracking-widest text-white">{e.tag}</span></div>
+                <div className="flex flex-1 flex-col p-6"><h3 className="text-[24px] font-black leading-tight text-[#1A1A1A]">{e.title}</h3><p className="mt-3 flex-1 text-[14px] leading-relaxed text-black/60">{e.desc}</p><a href="#contacts" className="mt-6 inline-block bg-[#D92D20] px-5 py-3 text-center text-[12px] font-bold tracking-widest text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-black">{e.cta.toUpperCase()} →</a></div>
               </div>
             ))}
           </div>
@@ -365,14 +337,8 @@ export default function Home() {
             <a href="/menu" className="mt-5 inline-block bg-white px-6 py-3 text-[12px] font-bold tracking-widest text-[#D92D20] transition-all duration-200 hover:-translate-y-0.5 hover:bg-black hover:text-white">ORDER FOR COLLECTION →</a>
           </div>
         </div>
-        <div className="border-t border-white/25">
-          <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-2 px-6 py-4 text-[12px] tracking-widest text-white/80 md:flex-row md:px-12">
-            <p>© 2026 CHUBBY BOYZ CLUB • 289 FOX ST</p>
-            <p>LOADED KOTAS • SMASH BURGERS • GATSBY</p>
-          </div>
-        </div>
+        <div className="border-t border-white/25"><div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-2 px-6 py-4 text-[12px] tracking-widest text-white/80 md:flex-row md:px-12"><p>© 2026 CHUBBY BOYZ CLUB • 289 FOX ST</p><p>LOADED KOTAS • SMASH BURGERS • GATSBY</p></div></div>
       </footer>
-
       <BackToTop />
     </div>
   );

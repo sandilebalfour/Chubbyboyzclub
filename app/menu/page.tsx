@@ -26,7 +26,6 @@ function BurgerLogo({ size = 52 }: { size?: number }) {
   );
 }
 
-// ===== BACK TO TOP =====
 function BackToTop() {
   const [show, setShow] = useState(false);
   useEffect(() => {
@@ -35,17 +34,21 @@ function BackToTop() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   if (!show) return null;
-  return (
-    <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Back to top" className="fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-black text-[20px] font-black text-white shadow-xl transition-all hover:-translate-y-1 hover:bg-[#D92D20]">↑</button>
-  );
+  return <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Back to top" className="fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-black text-[20px] font-black text-white shadow-xl transition-all hover:-translate-y-1 hover:bg-[#D92D20]">↑</button>;
+}
+
+// ===== FIXED IMAGE - NO MORE ZOOMED CROP =====
+function FrameImage({ src, alt }: { src: string; alt: string }) {
+  const isSmash = src.includes("smash-burger");
+  return <img src={src} alt={alt} loading="lazy" className={`h-full w-full object-cover ${isSmash ? "object-[50%_35%]" : "object-center"}`} />;
 }
 
 const MENU_FRAMES = [
   { title: "Smash Burgers", tag: "01 / BURGERS", image: "/smash-burger.jpg", items: [{ name: "Single Smash", desc: "Single smashed patty, cheese, pickles, house sauce", price: 90 }, { name: "Double Smash", desc: "Double smashed patty, double cheese, crispy onions", price: 130 }, { name: "Chubby Boyz Special", desc: "Double smash, bacon, cheese sauce, jalapeño", price: 155 }] },
-  { title: "Combos", tag: "02 / COMBOS", image: "https://images.unsplash.com/photo-1606755962773-d324e0a13086?q=80&w=1000&auto=format&fit=crop", items: [{ name: "Burger + Chips Combo", desc: "Single smash + crispy chips + cold drink", price: 130 }, { name: "Double + Chips Combo", desc: "Double smash + saucy chips + cold drink", price: 170 }, { name: "Chubby Feast for 2", desc: "2 double smash + 2 loaded fries + 2 drinks", price: 290 }] },
+  { title: "Combos", tag: "02 / COMBOS", image: "/combos.jpg", items: [{ name: "Burger + Chips Combo", desc: "Single smash + crispy chips + cold drink", price: 130 }, { name: "Double + Chips Combo", desc: "Double smash + saucy chips + cold drink", price: 170 }, { name: "Chubby Feast for 2", desc: "2 double smash + 2 loaded fries + 2 drinks", price: 290 }] },
   { title: "Kotas", tag: "03 / KOTAS", image: "/kota.jpg", items: [{ name: "Classic Kota", desc: "Polony, chips, cheese, salad, house sauce, quarter loaf", price: 65 }, { name: "Chicken Kota", desc: "Grilled chicken strips, chips, cheese, salad, peri sauce", price: 85 }, { name: "Beef Kota", desc: "Beef strips, chips, cheese, onions, peppers, steak sauce", price: 95 }, { name: "Chubby Loaded Kota", desc: "Double meat, double cheese, loaded chips, extra sauce", price: 115 }] },
   { title: "Meat", tag: "04 / MEAT", image: "https://images.unsplash.com/photo-1527477396000-e27163b481c2?q=80&w=1000&auto=format&fit=crop", items: [{ name: "BBQ Wings (4pc)", desc: "Smoky BBQ glazed wings, house sauce, chips on side", price: 70 }, { name: "BBQ Wings (6pc)", desc: "Smoky BBQ glazed wings, house sauce, chips on side", price: 95 }, { name: "Peri-Peri Wings (4pc)", desc: "Flame-grilled peri-peri wings, extra heat, lemon wedge", price: 80 }, { name: "Peri-Peri Wings (6pc)", desc: "Flame-grilled peri-peri wings, extra heat, lemon wedge", price: 105 }, { name: "Honey Mustard Wings (4pc)", desc: "Crispy wings tossed in honey mustard, sesame", price: 80 }, { name: "Honey Mustard Wings (6pc)", desc: "Crispy wings tossed in honey mustard, sesame", price: 105 }] },
-  { title: "Loaded Fries", tag: "05 / LOADED FRIES", image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?q=80&w=1000&auto=format&fit=crop", items: [{ name: "Crispy Chips", desc: "Golden crispy chips, salt & vinegar", price: 35 }, { name: "Saucy Chips", desc: "Chips drowned in cheese + house sauce", price: 55 }, { name: "Loaded Cheese Fries", desc: "Chips, cheese sauce, mince, jalapeño, extra sauce", price: 75 }] },
+  { title: "Loaded Fries", tag: "05 / LOADED FRIES", image: "/loaded-fries.jpg", items: [{ name: "Crispy Chips", desc: "Golden crispy chips, salt & vinegar", price: 35 }, { name: "Saucy Chips", desc: "Chips drowned in cheese + house sauce", price: 55 }, { name: "Loaded Cheese Fries", desc: "Chips, cheese sauce, mince, jalapeño, extra sauce", price: 75 }] },
   { title: "Gatsby", tag: "06 / GATSBY", image: "/gatsby.jpg", items: [{ name: "Classic Gatsby", desc: "Polony, chips, cheese, salad, house sauce, footlong roll", price: 85 }, { name: "Chicken Gatsby", desc: "Grilled chicken strips, chips, cheese, salad, peri sauce", price: 110 }, { name: "Steak Gatsby", desc: "Beef strips, chips, cheese, onions, peppers, steak sauce", price: 130 }] },
 ];
 
@@ -96,8 +99,6 @@ function MenuPageInner() {
   const [showCart, setShowCart] = useState(false);
   const [customerName, setCustomerName] = useState("");
   const [pickupTime, setPickupTime] = useState("ASAP - 20 mins");
-
-  // CART REMEMBER
   const [cartLoaded, setCartLoaded] = useState(false);
   useEffect(() => {
     try {
@@ -195,8 +196,9 @@ function MenuPageInner() {
         {visibleFrames.map((frame) => (
           <Reveal key={frame.title}>
             <div className="overflow-hidden rounded-[24px] border border-black/10 bg-white shadow-[0_20px_60px_rgba(0,0,0,0.12)]">
-              <div className="relative aspect-[16/6] w-full overflow-hidden">
-                <img src={frame.image} alt={frame.title} className="h-full w-full object-cover" />
+              {/* FIXED: 16/9 not 16/6, so burger shows fully */}
+              <div className="relative aspect-[16/9] w-full overflow-hidden">
+                <FrameImage src={frame.image} alt={frame.title} />
                 <span className="absolute left-4 top-4 bg-[#D92D20] px-3 py-1 text-[10px] font-bold tracking-widest text-white">{frame.tag}</span>
               </div>
               <div className="p-6 md:px-8 md:py-6">
@@ -261,12 +263,7 @@ function MenuPageInner() {
             <button onClick={() => setShowCart(true)} className="mt-5 inline-block bg-white px-6 py-3 text-[12px] font-bold tracking-widest text-[#D92D20]">VIEW CART →</button>
           </div>
         </div>
-        <div className="border-t border-white/25">
-          <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-2 px-6 py-4 text-[12px] tracking-widest text-white/80 md:flex-row md:px-12">
-            <p>© 2026 CHUBBY BOYZ CLUB • 289 FOX ST</p>
-            <p>LOADED KOTAS • SMASH BURGERS • GATSBY</p>
-          </div>
-        </div>
+        <div className="border-t border-white/25"><div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-2 px-6 py-4 text-[12px] tracking-widest text-white/80 md:flex-row md:px-12"><p>© 2026 CHUBBY BOYZ CLUB • 289 FOX ST</p><p>LOADED KOTAS • SMASH BURGERS • GATSBY</p></div></div>
       </footer>
 
       <BackToTop />
@@ -288,7 +285,7 @@ function MenuPageInner() {
             <div className="flex-1 overflow-y-auto px-5 py-4">
               {cart.length === 0 ? (<div className="text-center py-12"><BurgerLogo size={72} /><p className="font-black mt-3">Cart is empty</p><p className="text-sm text-black/60">Add some smash burgers!</p></div>) : cart.map((i) => (
                 <div key={i.name} className="flex gap-3 py-3 border-b border-dashed border-black/10">
-                  <img src={i.image} className="w-[70px] h-[70px] rounded-[12px] object-cover shrink-0" alt={i.name} />
+                  <img src={i.image} className="w-[70px] h-[70px] rounded-[12px] object-cover object-center shrink-0" alt={i.name} />
                   <div className="flex-1">
                     <p className="font-black leading-tight text-[15px]">{i.name}</p>
                     <p className="text-xs text-black/60">{i.category} • R{i.price} each</p>
