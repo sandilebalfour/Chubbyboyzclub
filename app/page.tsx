@@ -5,7 +5,6 @@ import { useEffect, useState, useRef } from "react";
 
 const cursive = Pacifico({ weight: "400", subsets: ["latin"] });
 
-// ===== BURGER LOGO - DRAWING, NOT A REAL PHOTO =====
 function BurgerLogo({ size = 44 }: { size?: number }) {
   return (
     <span className="rounded-full bg-[#D92D20] flex items-center justify-center shrink-0 overflow-hidden" style={{ width: size, height: size }}>
@@ -25,11 +24,31 @@ function BurgerLogo({ size = 44 }: { size?: number }) {
   );
 }
 
+// ===== BACK TO TOP =====
+function BackToTop() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShow(window.scrollY > 600);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  if (!show) return null;
+  return (
+    <button
+      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      aria-label="Back to top"
+      className="fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-black text-[20px] font-black text-white shadow-xl transition-all hover:-translate-y-1 hover:bg-[#D92D20]"
+    >
+      ↑
+    </button>
+  );
+}
+
 const MENU_FRAMES = [
   {
     title: "Smash Burgers",
     tag: "01 / BURGERS",
-    image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?q=80&w=1000&auto=format&fit=crop",
+    image: "/smash-burger.jpg",
     items: [
       { name: "Single Smash", desc: "Single smashed patty, cheese, pickles, house sauce", price: "R90" },
       { name: "Double Smash", desc: "Double smashed patty, double cheese, crispy onions", price: "R130" },
@@ -47,8 +66,19 @@ const MENU_FRAMES = [
     ],
   },
   {
+    title: "Kotas",
+    tag: "03 / KOTAS",
+    image: "/kota.jpg",
+    items: [
+      { name: "Classic Kota", desc: "Polony, chips, cheese, salad, house sauce, quarter loaf", price: "R65" },
+      { name: "Chicken Kota", desc: "Grilled chicken strips, chips, cheese, salad, peri sauce", price: "R85" },
+      { name: "Beef Kota", desc: "Beef strips, chips, cheese, onions, peppers, steak sauce", price: "R95" },
+      { name: "Chubby Loaded Kota", desc: "Double meat, double cheese, loaded chips, extra sauce", price: "R115" },
+    ],
+  },
+  {
     title: "Meat",
-    tag: "03 / MEAT",
+    tag: "04 / MEAT",
     image: "https://images.unsplash.com/photo-1527477396000-e27163b481c2?q=80&w=1000&auto=format&fit=crop",
     items: [
       { name: "BBQ Wings", desc: "Smoky BBQ glazed wings, house sauce, chips on side", price: "4pc R70 / 6pc R95" },
@@ -58,7 +88,7 @@ const MENU_FRAMES = [
   },
   {
     title: "Loaded Fries",
-    tag: "04 / LOADED FRIES",
+    tag: "05 / LOADED FRIES",
     image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?q=80&w=1000&auto=format&fit=crop",
     items: [
       { name: "Crispy Chips", desc: "Golden crispy chips, salt & vinegar", price: "R35" },
@@ -68,8 +98,8 @@ const MENU_FRAMES = [
   },
   {
     title: "Gatsby",
-    tag: "05 / GATSBY",
-    image: "https://images.unsplash.com/photo-1509722747041-616f39b57569?q=80&w=1000&auto=format&fit=crop",
+    tag: "06 / GATSBY",
+    image: "/gatsby.jpg",
     items: [
       { name: "Classic Gatsby", desc: "Polony, chips, cheese, salad, house sauce, footlong roll", price: "R85" },
       { name: "Chicken Gatsby", desc: "Grilled chicken strips, chips, cheese, salad, peri sauce", price: "R110" },
@@ -114,8 +144,6 @@ export default function Home() {
   const [menuIndex, setMenuIndex] = useState(0);
   const [showNav, setShowNav] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
-
-  // ===== SWIPE FOR MOBILE =====
   const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
@@ -132,7 +160,6 @@ export default function Home() {
 
   const prevFrame = () => setMenuIndex((prev) => (prev === 0 ? MENU_FRAMES.length - 1 : prev - 1));
   const nextFrame = () => setMenuIndex((prev) => (prev === MENU_FRAMES.length - 1 ? 0 : prev + 1));
-
   const onTouchStart = (e: React.TouchEvent) => { touchStartX.current = e.touches[0].clientX; };
   const onTouchEnd = (e: React.TouchEvent) => {
     if (touchStartX.current === null) return;
@@ -147,13 +174,9 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-[#FFFEF9] text-[#1A1A1A]">
-      {/* ===== NAV BAR - MOVES ON SCROLL ===== */}
       <header className={`fixed left-0 right-0 top-0 z-50 bg-[#FFFEF9] transition-transform duration-300 ${showNav ? "translate-y-0" : "-translate-y-full"}`}>
         <div className="flex items-center justify-between border-b-[3px] border-[#D92D20] px-6 py-4 md:px-12 gap-3">
-          <a href="#" className={`${cursive.className} text-[26px] text-[#D92D20] md:text-[32px] shrink-0`}>
-            Chubby Boyz Club
-          </a>
-
+          <a href="#" className={`${cursive.className} text-[26px] text-[#D92D20] md:text-[32px] shrink-0`}>Chubby Boyz Club</a>
           <nav className="hidden items-center gap-8 text-[15px] tracking-widest md:flex">
             <a href="#" className="hover:text-[#D92D20] hover:underline">Home</a>
             <a href="#menu" className="hover:text-[#D92D20] hover:underline">Menu</a>
@@ -162,17 +185,11 @@ export default function Home() {
             <a href="#story" className="hover:text-[#D92D20] hover:underline">Our Story</a>
             <a href="#contacts" className="hover:text-[#D92D20] hover:underline">Location</a>
           </nav>
-
           <div className="flex items-center gap-3">
-            <a href="/menu" aria-label="Go to menu">
-              <BurgerLogo size={44} />
-            </a>
-            <button onClick={() => setOpen(!open)} className="text-2xl md:hidden">
-              {open ? "✕" : "☰"}
-            </button>
+            <a href="/menu" aria-label="Go to menu"><BurgerLogo size={44} /></a>
+            <button onClick={() => setOpen(!open)} className="text-2xl md:hidden">{open ? "✕" : "☰"}</button>
           </div>
         </div>
-
         {open && (
           <nav className="flex flex-col gap-3 border-b-[3px] border-[#D92D20] bg-[#FFFEF9] px-6 py-4 text-[15px] tracking-widest md:hidden">
             <a href="#" onClick={() => setOpen(false)}>Home</a>
@@ -187,52 +204,37 @@ export default function Home() {
 
       <div className="h-[72px] md:h-[78px]" />
 
-      {/* ===== MAIN HERO ===== */}
       <section className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-8 px-6 py-6 md:grid-cols-2 md:px-12 md:py-10">
         <div className="order-2 md:order-1">
-          <h1 className="mt-3 text-[58px] font-black leading-[0.9] text-[#D92D20] md:text-[88px]">
-            Loaded<br />Kotas<br />Juicy Smash<br />Burgers
-          </h1>
-          <p className="mt-6 max-w-[420px] text-[15px] leading-relaxed text-[#D92D20]/80">
-            Chubby Boyz is bringing bold street-food energy to Maboneng Lifestyle Centre with loaded kotas, juicy smash burgers, crispy chips, saucy bites, and portions made for serious cravings.
-          </p>
+          <h1 className="mt-3 text-[58px] font-black leading-[0.9] text-[#D92D20] md:text-[88px]">Loaded<br />Kotas<br />Juicy Smash<br />Burgers</h1>
+          <p className="mt-6 max-w-[420px] text-[15px] leading-relaxed text-[#D92D20]/80">Chubby Boyz is bringing bold street-food energy to Maboneng Lifestyle Centre with loaded kotas, juicy smash burgers, crispy chips, saucy bites, and portions made for serious cravings.</p>
+          
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <a href="#menu" className="inline-block border border-black/20 bg-white px-7 py-3 text-[14px] tracking-widest text-black transition-all duration-200 hover:-translate-y-0.5 hover:bg-black hover:text-white hover:shadow-lg">
-              Explore Menu
-            </a>
-            <a href="/menu" className="inline-block bg-[#D92D20] px-7 py-3 text-[14px] font-bold tracking-widest text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-black hover:shadow-lg">
-              Order for Collection
-            </a>
+            <a href="#menu" className="inline-block border border-black/20 bg-white px-7 py-3 text-[14px] tracking-widest text-black transition-all duration-200 hover:-translate-y-0.5 hover:bg-black hover:text-white hover:shadow-lg">Explore Menu</a>
+            <a href="/menu" className="inline-block bg-[#D92D20] px-7 py-3 text-[14px] font-bold tracking-widest text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-black hover:shadow-lg">Order for Collection</a>
           </div>
         </div>
-
         <div className="order-1 md:order-2">
           <div className="grid grid-cols-2 gap-4">
             <div className="mt-4 aspect-square w-full overflow-hidden bg-[#F5F5F5]">
-              <img src="https://images.unsplash.com/photo-1606755962773-d324e0a13086?q=80&w=1000&auto=format&fit=crop" alt="Saucy loaded chips dripping with cheese sauce" className="h-full w-full object-cover" />
+              <img src="/kota.jpg" alt="Chubby Boyz loaded kota" className="h-full w-full object-cover" />
             </div>
             <div className="aspect-square w-full overflow-hidden bg-[#F5F5F5] md:mt-10">
-              <img src="https://images.unsplash.com/photo-1553979459-d2229ba7433b?q=80&w=800&auto=format&fit=crop" alt="Smash Burger 2" className="h-full w-full object-cover" />
+              <img src="/smash-burger.jpg" alt="Chubby Boyz smash burger" className="h-full w-full object-cover" />
             </div>
           </div>
           <div className="mt-4 aspect-[16/8] w-full overflow-hidden bg-[#F5F5F5]">
-            <img src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?q=80&w=1000&auto=format&fit=crop" alt="Saucy loaded chips with cheese and sauce" className="h-full w-full object-cover" />
+            <img src="/gatsby.jpg" alt="Chubby Boyz gatsby" className="h-full w-full object-cover" />
           </div>
-          <p className="mt-2 text-center text-[11px] font-bold tracking-widest text-[#D92D20]">
-            SAUCY CHIPS • SMASH BURGER • LOADED KOTA
-          </p>
+          <p className="mt-2 text-center text-[11px] font-bold tracking-widest text-[#D92D20]">SAUCY CHIPS • SMASH BURGER • LOADED KOTA</p>
         </div>
       </section>
 
-      {/* ===== BIG BOTTOM TEXT + RED LINE ===== */}
       <section className="px-6 pb-10 pt-2 text-center md:px-12">
-        <h2 className="text-[54px] font-black leading-none text-[#D92D20] md:text-[130px] md:tracking-tight">
-          EXPLORE MABONENG
-        </h2>
+        <h2 className="text-[54px] font-black leading-none text-[#D92D20] md:text-[130px] md:tracking-tight">EXPLORE MABONENG</h2>
         <div className="mx-auto mt-6 h-[3px] w-full max-w-[1400px] bg-[#D92D20]" />
       </section>
 
-      {/* ===== MENU CAROUSEL ===== */}
       <section id="menu" className="scroll-mt-24 overflow-hidden pb-20">
         <div className="px-6 text-center md:px-12">
           <p className="text-[12px] font-bold tracking-[0.3em] text-[#D92D20]">CHUBBY BOYZ CLUB • MABONENG</p>
@@ -240,17 +242,12 @@ export default function Home() {
           <p className="mt-2 text-[12px] tracking-widest text-black/50 lg:hidden">SWIPE OR TAP THE BLURRED CARD →</p>
         </div>
 
-        {/* ============ MOBILE: 1 FOCUSED + 1 BLURRED PEEKING - NO ARROWS ON PRICES ============ */}
+        {/* MOBILE */}
         <div className="mt-8 lg:hidden">
-          <div
-            className="flex items-stretch gap-3 pl-4 pr-0 overflow-hidden touch-pan-y"
-            onTouchStart={onTouchStart}
-            onTouchEnd={onTouchEnd}
-          >
-            {/* FOCUSED CARD */}
+          <div className="flex items-stretch gap-3 pl-4 pr-0 overflow-hidden touch-pan-y" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
             <div className="w-[82%] shrink-0 overflow-hidden rounded-[24px] border border-black/10 bg-white shadow-[0_20px_60px_rgba(0,0,0,0.15)]">
               <div className="relative aspect-[16/6] w-full overflow-hidden">
-                <img key={frame.image} src={frame.image} alt={frame.title} className="h-full w-full object-cover" />
+                <img src={frame.image} alt={frame.title} className="h-full w-full object-cover" />
                 <span className="absolute left-4 top-4 bg-[#D92D20] px-3 py-1 text-[10px] font-bold tracking-widest text-white">{frame.tag}</span>
               </div>
               <div className="p-5">
@@ -263,27 +260,15 @@ export default function Home() {
                     </div>
                   ))}
                 </div>
-                {/* ORDER GOES TO THAT CATEGORY ON MENU PAGE */}
-                <a href={`/menu?cat=${encodeURIComponent(frame.title)}`} className="mt-5 block bg-[#D92D20] py-3 text-center text-[12px] font-bold tracking-widest text-white active:bg-black">
-                  ORDER THIS FOR COLLECTION
-                </a>
+                <a href={`/menu?cat=${encodeURIComponent(frame.title)}`} className="mt-5 block bg-[#D92D20] py-3 text-center text-[12px] font-bold tracking-widest text-white active:bg-black">ORDER THIS FOR COLLECTION</a>
               </div>
             </div>
-
-            {/* NEXT BLURRED CARD - TAP IT TO GO NEXT, ARROW LIVES HERE */}
             <button onClick={nextFrame} className="relative w-[18%] min-w-[64px] shrink-0 overflow-hidden rounded-l-[24px] border-y border-l border-black/10 bg-white text-left opacity-60 blur-[2px]">
-              <div className="relative aspect-[16/6] w-full overflow-hidden">
-                <img src={next.image} alt={next.title} className="h-full w-full object-cover" />
-              </div>
-              <div className="p-2">
-                <p className="text-[12px] font-black leading-tight text-[#D92D20]">{next.title}</p>
-              </div>
-              {/* ARROW ON BLURRED CARD, NOT ON PRICES */}
+              <div className="relative aspect-[16/6] w-full overflow-hidden"><img src={next.image} alt={next.title} className="h-full w-full object-cover" /></div>
+              <div className="p-2"><p className="text-[12px] font-black leading-tight text-[#D92D20]">{next.title}</p></div>
               <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-[#D92D20] text-[20px] font-bold text-white shadow-lg">→</span>
             </button>
           </div>
-
-          {/* ARROWS BELOW ON MOBILE - NOT ON TOP OF CARD */}
           <div className="mt-4 flex items-center justify-center gap-3">
             <button onClick={prevFrame} aria-label="Previous menu" className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#D92D20] text-[20px] font-bold text-[#D92D20]">←</button>
             <span className="text-[12px] font-bold tracking-widest">{menuIndex + 1} / {MENU_FRAMES.length}</span>
@@ -291,83 +276,44 @@ export default function Home() {
           </div>
         </div>
 
-        {/* ============ LAPTOP / DESKTOP: UNCHANGED - 3 FRAMES ============ */}
+        {/* LAPTOP */}
         <div className="relative mt-10 hidden items-stretch justify-center gap-4 md:gap-5 lg:flex">
           <button onClick={prevFrame} aria-label="Previous menu" className="absolute left-2 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[#D92D20] text-[20px] font-bold text-white shadow-lg transition-all duration-200 hover:scale-110 hover:bg-black md:left-4 md:h-14 md:w-14 md:text-[24px]">←</button>
-
           <button onClick={prevFrame} className="hidden min-w-0 flex-1 cursor-pointer overflow-hidden border-y border-r border-black/10 bg-white text-left opacity-60 blur-[3px] transition-all duration-300 hover:opacity-80 lg:block">
-            <div className="relative aspect-[16/6] w-full overflow-hidden">
-              <img src={prev.image} alt={prev.title} className="h-full w-full object-cover" />
-              <span className="absolute left-4 top-4 bg-[#D92D20] px-3 py-1 text-[10px] font-bold tracking-widest text-white">{prev.tag}</span>
-            </div>
+            <div className="relative aspect-[16/6] w-full overflow-hidden"><img src={prev.image} alt={prev.title} className="h-full w-full object-cover" /><span className="absolute left-4 top-4 bg-[#D92D20] px-3 py-1 text-[10px] font-bold tracking-widest text-white">{prev.tag}</span></div>
             <div className="p-6 md:px-8 md:py-5">
               <p className="text-[28px] font-black leading-none text-[#D92D20] md:text-[36px]">{prev.title}</p>
-              <div className="mt-4 flex flex-col gap-4">
-                {prev.items.map((item) => (
-                  <div key={item.name} className="flex items-start justify-between gap-4 border-b border-dashed border-black/10 pb-3 last:border-0 last:pb-0">
-                    <div><p className="text-[15px] font-bold">{item.name}</p><p className="mt-1 text-[13px] leading-relaxed text-black/60">{item.desc}</p></div>
-                    <p className="shrink-0 text-right text-[14px] font-black leading-tight text-[#D92D20]">{item.price}</p>
-                  </div>
-                ))}
-              </div>
+              <div className="mt-4 flex flex-col gap-4">{prev.items.map((item) => (<div key={item.name} className="flex items-start justify-between gap-4 border-b border-dashed border-black/10 pb-3 last:border-0 last:pb-0"><div><p className="text-[15px] font-bold">{item.name}</p><p className="mt-1 text-[13px] leading-relaxed text-black/60">{item.desc}</p></div><p className="shrink-0 text-right text-[14px] font-black leading-tight text-[#D92D20]">{item.price}</p></div>))}</div>
               <p className="mt-4 text-center text-[12px] font-bold tracking-widest text-black/50">← TAP TO VIEW</p>
             </div>
           </button>
-
           <div className="mx-2 w-full max-w-[760px] shrink-0 overflow-hidden rounded-[24px] border border-black/10 bg-white shadow-[0_20px_60px_rgba(0,0,0,0.15)]">
-            <div className="relative aspect-[16/6] w-full overflow-hidden">
-              <img key={frame.image} src={frame.image} alt={frame.title} className="h-full w-full object-cover" />
-              <span className="absolute left-4 top-4 bg-[#D92D20] px-3 py-1 text-[10px] font-bold tracking-widest text-white">{frame.tag}</span>
-            </div>
+            <div className="relative aspect-[16/6] w-full overflow-hidden"><img src={frame.image} alt={frame.title} className="h-full w-full object-cover" /><span className="absolute left-4 top-4 bg-[#D92D20] px-3 py-1 text-[10px] font-bold tracking-widest text-white">{frame.tag}</span></div>
             <div className="p-6 md:px-8 md:py-5">
               <h3 className="text-[28px] font-black leading-none text-[#D92D20] md:text-[36px]">{frame.title}</h3>
-              <div className="mt-4 flex flex-col gap-4">
-                {frame.items.map((item) => (
-                  <div key={item.name} className="flex items-start justify-between gap-4 border-b border-dashed border-black/10 pb-3 last:border-0 last:pb-0">
-                    <div><p className="text-[15px] font-bold">{item.name}</p><p className="mt-1 text-[13px] leading-relaxed text-black/60">{item.desc}</p></div>
-                    <p className="shrink-0 text-right text-[14px] font-black leading-tight text-[#D92D20]">{item.price}</p>
-                  </div>
-                ))}
-              </div>
-              <a href={`/menu?cat=${encodeURIComponent(frame.title)}`} className="mt-5 block bg-[#D92D20] py-3 text-center text-[12px] font-bold tracking-widest text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-black hover:shadow-lg">
-                ORDER THIS FOR COLLECTION
-              </a>
+              <div className="mt-4 flex flex-col gap-4">{frame.items.map((item) => (<div key={item.name} className="flex items-start justify-between gap-4 border-b border-dashed border-black/10 pb-3 last:border-0 last:pb-0"><div><p className="text-[15px] font-bold">{item.name}</p><p className="mt-1 text-[13px] leading-relaxed text-black/60">{item.desc}</p></div><p className="shrink-0 text-right text-[14px] font-black leading-tight text-[#D92D20]">{item.price}</p></div>))}</div>
+              <a href={`/menu?cat=${encodeURIComponent(frame.title)}`} className="mt-5 block bg-[#D92D20] py-3 text-center text-[12px] font-bold tracking-widest text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-black hover:shadow-lg">ORDER THIS FOR COLLECTION</a>
             </div>
           </div>
-
           <button onClick={nextFrame} className="hidden min-w-0 flex-1 cursor-pointer overflow-hidden border-y border-l border-black/10 bg-white text-left opacity-60 blur-[3px] transition-all duration-300 hover:opacity-80 lg:block">
-            <div className="relative aspect-[16/6] w-full overflow-hidden">
-              <img src={next.image} alt={next.title} className="h-full w-full object-cover" />
-              <span className="absolute left-4 top-4 bg-[#D92D20] px-3 py-1 text-[10px] font-bold tracking-widest text-white">{next.tag}</span>
-            </div>
+            <div className="relative aspect-[16/6] w-full overflow-hidden"><img src={next.image} alt={next.title} className="h-full w-full object-cover" /><span className="absolute left-4 top-4 bg-[#D92D20] px-3 py-1 text-[10px] font-bold tracking-widest text-white">{next.tag}</span></div>
             <div className="p-6 md:px-8 md:py-5">
               <p className="text-[28px] font-black leading-none text-[#D92D20] md:text-[36px]">{next.title}</p>
-              <div className="mt-4 flex flex-col gap-4">
-                {next.items.map((item) => (
-                  <div key={item.name} className="flex items-start justify-between gap-4 border-b border-dashed border-black/10 pb-3 last:border-0 last:pb-0">
-                    <div><p className="text-[15px] font-bold">{item.name}</p><p className="mt-1 text-[13px] leading-relaxed text-black/60">{item.desc}</p></div>
-                    <p className="shrink-0 text-right text-[14px] font-black leading-tight text-[#D92D20]">{item.price}</p>
-                  </div>
-                ))}
-              </div>
+              <div className="mt-4 flex flex-col gap-4">{next.items.map((item) => (<div key={item.name} className="flex items-start justify-between gap-4 border-b border-dashed border-black/10 pb-3 last:border-0 last:pb-0"><div><p className="text-[15px] font-bold">{item.name}</p><p className="mt-1 text-[13px] leading-relaxed text-black/60">{item.desc}</p></div><p className="shrink-0 text-right text-[14px] font-black leading-tight text-[#D92D20]">{item.price}</p></div>))}</div>
               <p className="mt-4 text-center text-[12px] font-bold tracking-widest text-black/50">TAP TO VIEW →</p>
             </div>
           </button>
-
           <button onClick={nextFrame} aria-label="Next menu" className="absolute right-2 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[#D92D20] text-[20px] font-bold text-white shadow-lg transition-all duration-200 hover:scale-110 hover:bg-black md:right-4 md:h-14 md:w-14 md:text-[24px]">→</button>
         </div>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-2 px-6">
           {MENU_FRAMES.map((f, i) => (
-            <button key={f.title} onClick={() => setMenuIndex(i)} className={`rounded-full px-4 py-2 text-[11px] font-bold tracking-widest transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${i === menuIndex ? "bg-[#D92D20] text-white shadow-md" : "border border-[#D92D20]/40 bg-white text-[#D92D20] hover:bg-[#D92D20] hover:text-white"}`}>
-              {f.title.toUpperCase()}
-            </button>
+            <button key={f.title} onClick={() => setMenuIndex(i)} className={`rounded-full px-4 py-2 text-[11px] font-bold tracking-widest transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${i === menuIndex ? "bg-[#D92D20] text-white shadow-md" : "border border-[#D92D20]/40 bg-white text-[#D92D20] hover:bg-[#D92D20] hover:text-white"}`}>{f.title.toUpperCase()}</button>
           ))}
         </div>
         <p className="mt-3 hidden text-center text-[12px] tracking-widest text-black/50 lg:block">{menuIndex + 1} / {MENU_FRAMES.length} — {frame.title.toUpperCase()}</p>
       </section>
 
-      {/* ===== EVENTS ===== */}
       <section id="events" className="relative mx-auto max-w-[1400px] scroll-mt-24 px-6 pb-20 md:px-12">
         <div className="relative z-10 text-center">
           <p className="text-[12px] font-bold tracking-[0.3em] text-[#D92D20]">EVENTS • MABONENG</p>
@@ -375,19 +321,12 @@ export default function Home() {
           <p className="mx-auto mt-3 max-w-[480px] text-[14px] leading-relaxed text-black/60">Not just food. Pull up, play, compete, and hang with the club.</p>
         </div>
         <div className="relative mt-10">
-          <svg className="pointer-events-none absolute left-1/2 top-1/2 z-0 hidden h-[180px] w-screen -translate-x-1/2 -translate-y-1/2 lg:block" viewBox="0 0 1440 180" fill="none" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 90 C 120 10, 240 170, 360 90 S 600 10, 720 90 S 960 170, 1080 90 S 1320 10, 1440 90" stroke="#D92D20" strokeWidth="8" strokeLinecap="round" />
-          </svg>
-          <svg className="pointer-events-none absolute left-1/2 top-0 z-0 block h-full w-[80px] -translate-x-1/2 lg:hidden" viewBox="0 0 80 900" fill="none" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M40 0 C 75 100, 5 200, 40 300 S 75 500, 40 600 S 5 800, 40 900" stroke="#D92D20" strokeWidth="8" strokeLinecap="round" />
-          </svg>
+          <svg className="pointer-events-none absolute left-1/2 top-1/2 z-0 hidden h-[180px] w-screen -translate-x-1/2 -translate-y-1/2 lg:block" viewBox="0 0 1440 180" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90 C 120 10, 240 170, 360 90 S 600 10, 720 90 S 960 170, 1080 90 S 1320 10, 1440 90" stroke="#D92D20" strokeWidth="8" strokeLinecap="round" /></svg>
+          <svg className="pointer-events-none absolute left-1/2 top-0 z-0 block h-full w-[80px] -translate-x-1/2 lg:hidden" viewBox="0 0 80 900" fill="none" preserveAspectRatio="none" aria-hidden="true"><path d="M40 0 C 75 100, 5 200, 40 300 S 75 500, 40 600 S 5 800, 40 900" stroke="#D92D20" strokeWidth="8" strokeLinecap="round" /></svg>
           <div className="relative z-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {EVENTS.map((e) => (
               <div key={e.title} className="group flex flex-col overflow-hidden rounded-[24px] border border-black/10 bg-white shadow-[0_10px_30px_rgba(0,0,0,0.08)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(0,0,0,0.15)]">
-                <div className="relative aspect-[16/9] w-full overflow-hidden">
-                  <img src={e.image} alt={e.title} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
-                  <span className="absolute left-4 top-4 bg-[#D92D20] px-3 py-1 text-[10px] font-bold tracking-widest text-white">{e.tag}</span>
-                </div>
+                <div className="relative aspect-[16/9] w-full overflow-hidden"><img src={e.image} alt={e.title} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" /><span className="absolute left-4 top-4 bg-[#D92D20] px-3 py-1 text-[10px] font-bold tracking-widest text-white">{e.tag}</span></div>
                 <div className="flex flex-1 flex-col p-6">
                   <h3 className="text-[24px] font-black leading-tight text-[#1A1A1A]">{e.title}</h3>
                   <p className="mt-3 flex-1 text-[14px] leading-relaxed text-black/60">{e.desc}</p>
@@ -399,7 +338,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ===== FOOTER - REAL DETAILS + MAP ===== */}
       <footer id="contacts" className="scroll-mt-24 bg-[#D92D20] text-white">
         <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-10 px-6 py-12 md:grid-cols-3 md:px-12">
           <div>
@@ -415,25 +353,16 @@ export default function Home() {
           </div>
           <div>
             <p className="text-[12px] font-bold tracking-[0.25em] text-white/80">FIND US</p>
-            <a href="https://www.google.com/maps/search/?api=1&query=289+Fox+St+Jeppestown+Johannesburg+2043" target="_blank" rel="noreferrer" className="mt-4 block text-[15px] font-bold leading-relaxed underline decoration-white/40 underline-offset-4 hover:decoration-white">
-              289 Fox St, Jeppestown,<br />Johannesburg, 2043 →
-            </a>
-            <a href="https://www.google.com/maps/search/?api=1&query=289+Fox+St+Jeppestown+Johannesburg+2043" target="_blank" rel="noreferrer" className="mt-4 block overflow-hidden rounded-[16px] border border-white/30">
-              <iframe title="Chubby Boyz Club location - 289 Fox St, Jeppestown" src="https://www.google.com/maps?q=289+Fox+St+Jeppestown+Johannesburg+2043&output=embed" className="h-[140px] w-full border-0" loading="lazy" />
-            </a>
+            <a href="https://www.google.com/maps/search/?api=1&query=289+Fox+St+Jeppestown+Johannesburg+2043" target="_blank" rel="noreferrer" className="mt-4 block text-[15px] font-bold leading-relaxed underline decoration-white/40 underline-offset-4 hover:decoration-white">289 Fox St, Jeppestown,<br />Johannesburg, 2043 →</a>
+            <a href="https://www.google.com/maps/search/?api=1&query=289+Fox+St+Jeppestown+Johannesburg+2043" target="_blank" rel="noreferrer" className="mt-4 block overflow-hidden rounded-[16px] border border-white/30"><iframe title="Chubby Boyz Club location - 289 Fox St, Jeppestown" src="https://www.google.com/maps?q=289+Fox+St+Jeppestown+Johannesburg+2043&output=embed" className="h-[140px] w-full border-0" loading="lazy" /></a>
             <p className="mt-2 text-[11px] tracking-widest text-white/70">TAP MAP FOR DIRECTIONS →</p>
-            <p className="mt-3 text-[13px] leading-relaxed text-white/80">
-              9:00 AM – 6:00 AM<br />Monday, Friday–Sunday<br /><br />
-              9:00 AM – 11:00 PM<br />Tuesday–Thursday
-            </p>
+            <p className="mt-3 text-[13px] leading-relaxed text-white/80">9:00 AM – 6:00 AM<br />Monday, Friday–Sunday<br /><br />9:00 AM – 11:00 PM<br />Tuesday–Thursday</p>
           </div>
           <div>
             <p className="text-[12px] font-bold tracking-[0.25em] text-white/80">ORDER FOR COLLECTION</p>
             <a href="tel:+27683893233" className="mt-4 block text-[15px] font-bold">+27 68 389 3233</a>
             <a href="mailto:info@chubbyboyz.co.za" className="mt-1 block text-[13px] text-white/80">info@chubbyboyz.co.za</a>
-            <a href="/menu" className="mt-5 inline-block bg-white px-6 py-3 text-[12px] font-bold tracking-widest text-[#D92D20] transition-all duration-200 hover:-translate-y-0.5 hover:bg-black hover:text-white">
-              ORDER FOR COLLECTION →
-            </a>
+            <a href="/menu" className="mt-5 inline-block bg-white px-6 py-3 text-[12px] font-bold tracking-widest text-[#D92D20] transition-all duration-200 hover:-translate-y-0.5 hover:bg-black hover:text-white">ORDER FOR COLLECTION →</a>
           </div>
         </div>
         <div className="border-t border-white/25">
@@ -443,6 +372,8 @@ export default function Home() {
           </div>
         </div>
       </footer>
+
+      <BackToTop />
     </div>
   );
 }
