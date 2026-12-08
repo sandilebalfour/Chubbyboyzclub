@@ -1,7 +1,7 @@
 "use client";
 
 import { Pacifico } from "next/font/google";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
 const cursive = Pacifico({ weight: "400", subsets: ["latin"] });
 
@@ -115,6 +115,9 @@ export default function Home() {
   const [showNav, setShowNav] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
 
+  // ===== SWIPE FOR MOBILE =====
+  const touchStartX = useRef<number | null>(null);
+
   useEffect(() => {
     const handleScroll = () => {
       const currentY = window.scrollY;
@@ -129,6 +132,14 @@ export default function Home() {
 
   const prevFrame = () => setMenuIndex((prev) => (prev === 0 ? MENU_FRAMES.length - 1 : prev - 1));
   const nextFrame = () => setMenuIndex((prev) => (prev === MENU_FRAMES.length - 1 ? 0 : prev + 1));
+
+  const onTouchStart = (e: React.TouchEvent) => { touchStartX.current = e.touches[0].clientX; };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null) return;
+    const diff = touchStartX.current - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) { if (diff > 0) nextFrame(); else prevFrame(); }
+    touchStartX.current = null;
+  };
 
   const frame = MENU_FRAMES[menuIndex];
   const prev = MENU_FRAMES[(menuIndex - 1 + MENU_FRAMES.length) % MENU_FRAMES.length];
@@ -185,7 +196,6 @@ export default function Home() {
           <p className="mt-6 max-w-[420px] text-[15px] leading-relaxed text-[#D92D20]/80">
             Chubby Boyz is bringing bold street-food energy to Maboneng Lifestyle Centre with loaded kotas, juicy smash burgers, crispy chips, saucy bites, and portions made for serious cravings.
           </p>
-          
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <a href="#menu" className="inline-block border border-black/20 bg-white px-7 py-3 text-[14px] tracking-widest text-black transition-all duration-200 hover:-translate-y-0.5 hover:bg-black hover:text-white hover:shadow-lg">
               Explore Menu
@@ -227,9 +237,62 @@ export default function Home() {
         <div className="px-6 text-center md:px-12">
           <p className="text-[12px] font-bold tracking-[0.3em] text-[#D92D20]">CHUBBY BOYZ CLUB • MABONENG</p>
           <h2 className="mt-2 text-[42px] font-black leading-none md:text-[64px]">THE MENU</h2>
+          <p className="mt-2 text-[12px] tracking-widest text-black/50 lg:hidden">SWIPE OR TAP THE BLURRED CARD →</p>
         </div>
 
-        <div className="relative mt-10 flex items-stretch justify-center gap-4 md:gap-5">
+        {/* ============ MOBILE: 1 FOCUSED + 1 BLURRED PEEKING - NO ARROWS ON PRICES ============ */}
+        <div className="mt-8 lg:hidden">
+          <div
+            className="flex items-stretch gap-3 pl-4 pr-0 overflow-hidden touch-pan-y"
+            onTouchStart={onTouchStart}
+            onTouchEnd={onTouchEnd}
+          >
+            {/* FOCUSED CARD */}
+            <div className="w-[82%] shrink-0 overflow-hidden rounded-[24px] border border-black/10 bg-white shadow-[0_20px_60px_rgba(0,0,0,0.15)]">
+              <div className="relative aspect-[16/6] w-full overflow-hidden">
+                <img key={frame.image} src={frame.image} alt={frame.title} className="h-full w-full object-cover" />
+                <span className="absolute left-4 top-4 bg-[#D92D20] px-3 py-1 text-[10px] font-bold tracking-widest text-white">{frame.tag}</span>
+              </div>
+              <div className="p-5">
+                <h3 className="text-[26px] font-black leading-none text-[#D92D20]">{frame.title}</h3>
+                <div className="mt-4 flex flex-col gap-4">
+                  {frame.items.map((item) => (
+                    <div key={item.name} className="flex items-start justify-between gap-3 border-b border-dashed border-black/10 pb-3 last:border-0 last:pb-0">
+                      <div><p className="text-[15px] font-bold">{item.name}</p><p className="mt-1 text-[13px] leading-relaxed text-black/60">{item.desc}</p></div>
+                      <p className="shrink-0 text-right text-[14px] font-black leading-tight text-[#D92D20]">{item.price}</p>
+                    </div>
+                  ))}
+                </div>
+                {/* ORDER GOES TO THAT CATEGORY ON MENU PAGE */}
+                <a href={`/menu?cat=${encodeURIComponent(frame.title)}`} className="mt-5 block bg-[#D92D20] py-3 text-center text-[12px] font-bold tracking-widest text-white active:bg-black">
+                  ORDER THIS FOR COLLECTION
+                </a>
+              </div>
+            </div>
+
+            {/* NEXT BLURRED CARD - TAP IT TO GO NEXT, ARROW LIVES HERE */}
+            <button onClick={nextFrame} className="relative w-[18%] min-w-[64px] shrink-0 overflow-hidden rounded-l-[24px] border-y border-l border-black/10 bg-white text-left opacity-60 blur-[2px]">
+              <div className="relative aspect-[16/6] w-full overflow-hidden">
+                <img src={next.image} alt={next.title} className="h-full w-full object-cover" />
+              </div>
+              <div className="p-2">
+                <p className="text-[12px] font-black leading-tight text-[#D92D20]">{next.title}</p>
+              </div>
+              {/* ARROW ON BLURRED CARD, NOT ON PRICES */}
+              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-[#D92D20] text-[20px] font-bold text-white shadow-lg">→</span>
+            </button>
+          </div>
+
+          {/* ARROWS BELOW ON MOBILE - NOT ON TOP OF CARD */}
+          <div className="mt-4 flex items-center justify-center gap-3">
+            <button onClick={prevFrame} aria-label="Previous menu" className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#D92D20] text-[20px] font-bold text-[#D92D20]">←</button>
+            <span className="text-[12px] font-bold tracking-widest">{menuIndex + 1} / {MENU_FRAMES.length}</span>
+            <button onClick={nextFrame} aria-label="Next menu" className="flex h-11 w-11 items-center justify-center rounded-full bg-[#D92D20] text-[20px] font-bold text-white shadow-lg">→</button>
+          </div>
+        </div>
+
+        {/* ============ LAPTOP / DESKTOP: UNCHANGED - 3 FRAMES ============ */}
+        <div className="relative mt-10 hidden items-stretch justify-center gap-4 md:gap-5 lg:flex">
           <button onClick={prevFrame} aria-label="Previous menu" className="absolute left-2 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[#D92D20] text-[20px] font-bold text-white shadow-lg transition-all duration-200 hover:scale-110 hover:bg-black md:left-4 md:h-14 md:w-14 md:text-[24px]">←</button>
 
           <button onClick={prevFrame} className="hidden min-w-0 flex-1 cursor-pointer overflow-hidden border-y border-r border-black/10 bg-white text-left opacity-60 blur-[3px] transition-all duration-300 hover:opacity-80 lg:block">
@@ -266,7 +329,7 @@ export default function Home() {
                   </div>
                 ))}
               </div>
-              <a href="/menu" className="mt-5 block bg-[#D92D20] py-3 text-center text-[12px] font-bold tracking-widest text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-black hover:shadow-lg">
+              <a href={`/menu?cat=${encodeURIComponent(frame.title)}`} className="mt-5 block bg-[#D92D20] py-3 text-center text-[12px] font-bold tracking-widest text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-black hover:shadow-lg">
                 ORDER THIS FOR COLLECTION
               </a>
             </div>
@@ -301,7 +364,7 @@ export default function Home() {
             </button>
           ))}
         </div>
-        <p className="mt-3 text-center text-[12px] tracking-widest text-black/50">{menuIndex + 1} / {MENU_FRAMES.length} — {frame.title.toUpperCase()}</p>
+        <p className="mt-3 hidden text-center text-[12px] tracking-widest text-black/50 lg:block">{menuIndex + 1} / {MENU_FRAMES.length} — {frame.title.toUpperCase()}</p>
       </section>
 
       {/* ===== EVENTS ===== */}

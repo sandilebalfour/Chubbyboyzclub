@@ -1,7 +1,8 @@
 "use client";
 
 import { Pacifico } from "next/font/google";
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useEffect, useRef, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 
 const cursive = Pacifico({ weight: "400", subsets: ["latin"] });
@@ -115,11 +116,24 @@ function Reveal({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function MenuPage() {
+function MenuPageInner() {
   const [search, setSearch] = useState("");
   const [filterCat, setFilterCat] = useState("All");
   const [maxPrice, setMaxPrice] = useState(300);
   const [sort, setSort] = useState("featured");
+
+  // ===== READ ?cat= FROM HOME PAGE =====
+  const searchParams = useSearchParams();
+  const catFromUrl = searchParams.get("cat");
+
+  useEffect(() => {
+    if (catFromUrl && MENU_FRAMES.some((f) => f.title === catFromUrl)) {
+      setFilterCat(catFromUrl);
+      setTimeout(() => {
+        document.getElementById("menu-frames")?.scrollIntoView({ behavior: "smooth" });
+      }, 100);
+    }
+  }, [catFromUrl]);
 
   const [showNav, setShowNav] = useState(true);
   const [lastScrollY, setLastScrollY] = useState(0);
@@ -204,6 +218,11 @@ export default function MenuPage() {
         <p className="text-[12px] font-bold tracking-[0.3em] text-[#D92D20]">ORDER FOR COLLECTION • 289 FOX ST</p>
         <h1 className="text-[48px] md:text-[72px] font-black leading-none mt-1">THE MENU</h1>
         <p className="text-black/60 text-sm mt-2">Scroll down. Tap a price to add it. Collect.</p>
+        {filterCat !== "All" && (
+          <p className="mt-3 inline-block bg-[#D92D20] text-white text-[12px] font-bold tracking-widest px-4 py-2 rounded-full">
+            SHOWING: {filterCat.toUpperCase()} • <button onClick={() => setFilterCat("All")} className="underline">SHOW ALL →</button>
+          </p>
+        )}
       </section>
 
       {/* FILTERS - NOT STICKY */}
@@ -229,7 +248,7 @@ export default function MenuPage() {
       </div>
 
       {/* ===== FRAMES - ONE AFTER THE OTHER, APPEAR ON SCROLL ===== */}
-      <section className="px-6 md:px-12 py-8 pb-20 max-w-[900px] mx-auto flex flex-col gap-8">
+      <section id="menu-frames" className="px-6 md:px-12 py-8 pb-20 max-w-[900px] mx-auto flex flex-col gap-8">
         {visibleFrames.map((frame) => (
           <Reveal key={frame.title}>
             <div className="overflow-hidden rounded-[24px] border border-black/10 bg-white shadow-[0_20px_60px_rgba(0,0,0,0.12)]">
@@ -269,6 +288,34 @@ export default function MenuPage() {
             </div>
           </Reveal>
         ))}
+
+        {/* ===== ADD MORE - ONLY SHOWS WHEN FILTERED ===== */}
+        {filterCat !== "All" && visibleFrames.length > 0 && (
+          <div className="rounded-[24px] border-2 border-dashed border-[#D92D20]/40 bg-white p-6 text-center">
+            <p className="text-[18px] font-black">Want something else too?</p>
+            <p className="mt-1 text-[13px] text-black/60">
+              You're only seeing {filterCat}. Add more from Kotas, Combos, Gatsby + more.
+            </p>
+            <button
+              onClick={() => {
+                setFilterCat("All");
+                setTimeout(() => {
+                  document.getElementById("menu-frames")?.scrollIntoView({ behavior: "smooth" });
+                }, 100);
+              }}
+              className="mt-4 w-full bg-[#D92D20] py-4 text-[13px] font-black tracking-widest text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-black hover:shadow-lg"
+            >
+              + ADD MORE — SHOW ALL MENU
+            </button>
+            <button
+              onClick={() => setShowCart(true)}
+              className="mt-3 w-full border border-black/20 py-3 text-[12px] font-bold tracking-widest"
+            >
+              VIEW CART • {count} ITEMS • R{total} →
+            </button>
+          </div>
+        )}
+
         {visibleFrames.length === 0 && (
           <div className="bg-white border border-dashed border-black rounded-[20px] p-8 text-center">
             <p className="font-black">No items match 😭</p>
@@ -381,5 +428,13 @@ export default function MenuPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function MenuPage() {
+  return (
+    <Suspense>
+      <MenuPageInner />
+    </Suspense>
   );
 }
